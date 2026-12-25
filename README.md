@@ -1,6 +1,8 @@
 # Internship Evaluation System
 
-A comprehensive full-stack application for managing internship programs with multi-role authentication, stage tracking, report submissions, and certificate generation.
+Web app for managing internships. Students apply and submit reports, supervisors review them, and companies issue completion certificates that are registered on an Ethereum blockchain.
+
+This is a fork of [anssselh/evaluation-system-main](https://github.com/anssselh/evaluation-system-main), where most of the code was written. My changes are on the branch [`feat/add-login-test-and-seed`](../../tree/feat/add-login-test-and-seed): a login test script, changes to the seed data, and the removal of the supervisor role.
 
 ## Features
 
@@ -8,14 +10,15 @@ A comprehensive full-stack application for managing internship programs with mul
 - **Multi-Role Authentication**: JWT-based authentication for Students, Companies, and Supervisors
 - **Stage Management**: Create and manage internship stages with detailed information
 - **Report System**: Students can submit reports with supervisors reviewing and providing feedback
-- **Certificate Generation**: Companies can generate completion certificates with blockchain hashing
+- **Certificate Generation**: Companies issue completion certificates and register them on the blockchain
 - **Dashboard System**: Role-specific dashboards for each user type
 - **PDF Export**: Generate and download certificates as PDFs
 
 ### Technical Highlights
 - **MongoDB Integration**: Scalable NoSQL database with Mongoose ORM
 - **JWT Authentication**: Secure token-based authentication
-- **SHA-256 Blockchain Hashing**: Certificate integrity verification
+- **Certificate Registry**: Solidity contract (`CertificateRegistry`) on a local Ganache node, called with ethers.js
+- **SHA-256 Hash**: Fingerprint of each certificate for integrity checks
 - **Role-Based Access Control**: Differentiated access for three user roles
 - **Modern UI**: Built with Shadcn/UI and Tailwind CSS
 - **Responsive Design**: Mobile-first approach
@@ -95,6 +98,10 @@ models/
 ├── Report.ts
 └── Certificate.ts
 
+blockchain/
+├── contracts/ (CertificateRegistry.sol)
+└── migrations/ (Truffle deployment)
+
 hooks/
 └── use-certificate-download.ts
 ```
@@ -110,7 +117,7 @@ hooks/
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/DOWNLOAD-it/internship-evaluation-system.git
 cd internship-evaluation-system
 ```
 
@@ -127,16 +134,27 @@ MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/internship-eval?
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 JWT_EXPIRE=7d
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+BLOCKCHAIN_RPC_URL=http://127.0.0.1:7545
+BLOCKCHAIN_PRIVATE_KEY=private-key-of-a-ganache-test-account
+BLOCKCHAIN_CONTRACT_ADDRESS=address-printed-by-the-deployment
 ```
 
-4. Run the development server:
+Use your own values, and keep this file out of Git.
+
+4. Start the local blockchain and deploy the contract (needs [Truffle](https://archive.trufflesuite.com/docs/truffle/)):
+```bash
+npm run ganache              # keep it running in its own terminal
+npm run blockchain:deploy    # prints the contract address
+```
+
+5. Run the development server:
 ```bash
 npm run dev
 # or
 pnpm dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
+6. Open [http://localhost:3000](http://localhost:3000) in your browser
 
 ## User Roles
 
@@ -286,13 +304,13 @@ pnpm dev
 
 Certificates are generated with:
 - Professional HTML template
-- SHA-256 blockchain hash for verification
+- SHA-256 hash for verification
 - Student and company information
 - Competencies and achievements
 - Issue and expiry dates
 - PDF export capability via html2pdf
 
-The blockchain hash ensures certificate integrity by creating a unique hash based on:
+The certificate is also registered in the smart contract, where it cannot be changed afterwards. The hash is computed from:
 - Certificate number
 - Student name
 - Issue timestamp
@@ -303,19 +321,18 @@ The blockchain hash ensures certificate integrity by creating a unique hash base
 2. **JWT Tokens**: Secure token-based authentication
 3. **Authorization Middleware**: Role-based access control
 4. **Input Validation**: Zod schemas for all inputs
-5. **SQL Injection Prevention**: Mongoose parameterized queries
+5. **Schema Validation**: Mongoose models define what can be stored
 6. **CORS Ready**: API structure supports CORS setup
 
 ## Future Enhancements
 
-1. **Blockchain Integration**: Store certificates on Ethereum/Polygon
-2. **Email Notifications**: Send confirmations and reports
-3. **Real Blockchain**: Integrate with actual blockchain networks
-4. **Advanced Analytics**: Charts and reporting dashboards
-5. **File Uploads**: Upload documents and media
-6. **Internationalization**: Multi-language support
-7. **API Rate Limiting**: Prevent abuse
-8. **Audit Logging**: Track all operations
+1. **Email Notifications**: Send confirmations and reports
+2. **Public Blockchain**: Move from the local Ganache node to a public network
+3. **Advanced Analytics**: Charts and reporting dashboards
+4. **File Uploads**: Upload documents and media
+5. **Internationalization**: Multi-language support
+6. **API Rate Limiting**: Prevent abuse
+7. **Audit Logging**: Track all operations
 
 ## Development Tips
 
