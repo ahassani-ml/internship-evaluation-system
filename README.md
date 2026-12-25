@@ -117,7 +117,7 @@ hooks/
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/DOWNLOAD-it/internship-evaluation-system.git
+git clone https://github.com/ahassani-ml/internship-evaluation-system.git
 cd internship-evaluation-system
 ```
 
